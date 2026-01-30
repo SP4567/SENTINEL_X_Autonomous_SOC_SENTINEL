@@ -1,0 +1,36 @@
+# Core
+
+numpy
+pandas
+scikit-learn
+networkx
+
+# Deep Learning (Security LLM)
+
+torch
+torchvision
+torchaudio
+
+# Tokenizer training
+
+tokenizers
+
+# Graph / DB extensions (optional later)
+
+neo4j
+
+# API & pipeline
+
+fastapi
+uvicorn
+
+# Utilities
+
+tqdm
+python-dotenv
+pyyaml
+
+# Logging & parsing
+
+regex
+loguru
