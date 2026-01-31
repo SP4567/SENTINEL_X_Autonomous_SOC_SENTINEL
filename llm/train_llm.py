@@ -37,7 +37,7 @@ model = SecurityLLM(vocab_size=tokenizer.get_vocab_size())
 optimizer = torch.optim.Adam(model.parameters(), lr=3e-4)  # ✅ better LR
 loss_fn = nn.CrossEntropyLoss()
 
-EPOCHS = 1  # enough for this size
+EPOCHS = 3  # enough for this size
 
 for epoch in range(EPOCHS):
     print(f"\n🚀 Starting Epoch {epoch+1}")

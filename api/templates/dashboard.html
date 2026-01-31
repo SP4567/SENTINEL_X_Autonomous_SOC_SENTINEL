@@ -1,0 +1,196 @@
+<!doctype html>
+<html>
+  <head>
+    <title>SOCraTes Dashboard</title>
+    <meta charset="UTF-8" />
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #0f1116;
+        color: #e6e6e6;
+      }
+
+      header {
+        background: #151922;
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #222;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: 1px;
+      }
+
+      .status {
+        color: #00ff9d;
+        font-weight: bold;
+      }
+
+      .controls {
+        padding: 10px 30px;
+        background: #11151d;
+        border-bottom: 1px solid #222;
+      }
+
+      input {
+        padding: 8px;
+        width: 300px;
+        background: #1c212b;
+        border: 1px solid #333;
+        color: white;
+        border-radius: 4px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      thead {
+        background: #151922;
+        position: sticky;
+        top: 0;
+      }
+
+      th,
+      td {
+        padding: 12px 10px;
+        text-align: left;
+        font-size: 14px;
+        border-bottom: 1px solid #222;
+      }
+
+      tbody {
+        display: block;
+        height: calc(100vh - 160px);
+        overflow-y: auto;
+      }
+
+      thead,
+      tbody tr {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+      }
+
+      .badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .High {
+        background: #3a0000;
+      }
+      .Medium {
+        background: #3a2b00;
+      }
+      .Low {
+        background: #003a1f;
+      }
+
+      .High .badge {
+        background: #ff3b3b;
+        color: white;
+      }
+      .Medium .badge {
+        background: #ffb300;
+        color: black;
+      }
+      .Low .badge {
+        background: #00c853;
+        color: black;
+      }
+
+      footer {
+        text-align: center;
+        padding: 8px;
+        font-size: 12px;
+        background: #151922;
+        border-top: 1px solid #222;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>🛡️ SOCraTes — Autonomous SOC Dashboard</h1>
+      <div class="status">● LIVE MONITORING</div>
+    </header>
+
+    <div class="controls">
+      <input
+        type="text"
+        id="searchBox"
+        placeholder="Search by host, user, verdict..."
+      />
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Host</th>
+          <th>User</th>
+          <th>Process</th>
+          <th>Verdict</th>
+          <th>Severity</th>
+        </tr>
+      </thead>
+      <tbody id="verdictBody"></tbody>
+    </table>
+
+    <footer>SOCraTes AI • Real-time Incident Intelligence</footer>
+
+    <script>
+      let verdicts = [];
+
+      async function loadVerdicts() {
+        const res = await fetch("/verdicts");
+        verdicts = await res.json();
+        renderTable();
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById("verdictBody");
+        const search = document.getElementById("searchBox").value.toLowerCase();
+        tbody.innerHTML = "";
+
+        verdicts
+          .filter(
+            (v) =>
+              v.host.toLowerCase().includes(search) ||
+              v.user.toLowerCase().includes(search) ||
+              v.verdict.toLowerCase().includes(search),
+          )
+          .forEach((v) => {
+            const row = document.createElement("tr");
+            row.className = v.severity;
+
+            row.innerHTML = `
+                <td>${v.timestamp}</td>
+                <td>${v.host}</td>
+                <td>${v.user}</td>
+                <td>${v.process}</td>
+                <td><span class="badge">${v.verdict}</span></td>
+                <td>${v.severity}</td>
+            `;
+
+            tbody.appendChild(row);
+          });
+      }
+
+      document
+        .getElementById("searchBox")
+        .addEventListener("input", renderTable);
+
+      setInterval(loadVerdicts, 3000);
+      loadVerdicts();
+    </script>
+  </body>
+</html>
